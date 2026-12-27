@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoadPulse — Freight Broker Voice AI Check-Call & Anti-Fraud TMS</title>
+  <meta name="description" content="Autonomous Twilio ConversationRelay & Deepgram Flux Voice AI agent for freight broker check-calls, mid-call EN-ES language switching, and non-interruptible ACH fraud guardrails." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://lab.crebre.com/loadpulse/" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lab.crebre.com/loadpulse/" />
+  <meta property="og:title" content="LoadPulse — Freight Broker Voice AI Check-Call & Anti-Fraud TMS" />
+  <meta property="og:description" content="Live Twilio ConversationRelay + Deepgram Flux simulator: automated carrier check-calls, mid-call EN-ES switching, and interruptible=false ACH fraud lock." />
+  <meta property="og:site_name" content="LoadPulse by Crebre Lab" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LoadPulse — Voice AI Freight Check-Call & Anti-Fraud Agent" />
+  <meta name="twitter:description" content="Test 3 live freight check-call scenarios powered by Twilio ConversationRelay & Deepgram Flux directly in your browser." />
+
+  <!-- Inline SVG Favicon (Warm Charcoal + Forest Emerald + Copper) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23065f46' stroke-width='3'/%3E%3Cpath d='M12 34h10l5-14 8 28 6-18 5 4h6' fill='none' stroke='%23fafaf9' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='5' fill='%23b45309'/%3E%3C/svg%3E" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LoadPulse",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://lab.crebre.com/loadpulse/",
+    "description": "Autonomous freight broker check-call and anti-fraud compliance Voice AI agent powered by Twilio ConversationRelay and Deepgram Flux.",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #18181b;
+      --bg-surface: #202024;
+      --bg-elevated: #27272a;
+      --bg-deep: #111113;
+      --border: #333338;
+      --border-strong: #44444a;
+
+      --ivory: #fafaf9;
+      --ivory-muted: #d6d3d1;
+      --stone: #a8a29e;
+      --stone-dim: #78716c;
+
+      --emerald-deep: #065f46;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-soft: rgba(6, 95, 70, 0.28);
+
+      --copper: #b45309;
+      --copper-bright: #d97706;
+      --copper-light: #f59e0b;
+      --copper-soft: rgba(180, 83, 9, 0.24);
+
+      --crimson: #b91c1c;
+      --crimson-bright: #ef4444;
+      --crimson-soft: rgba(185, 28, 28, 0.24);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--stone);
+    }
+
+    .relay-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-deep);
+      color: var(--emerald-bright);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--stone);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--emerald-deep);
+      color: var(--ivory);
+    }
+
+    .pstn-input {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      width: 165px;
+      display: none;
+    }
+
+    .pstn-input.visible { display: inline-block; }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--ivory-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--copper-bright);
+      color: var(--ivory);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stone);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ivory);
+    }
+
+    .kpi-value.emerald { color: var(--emerald-bright); }
+    .kpi-value.copper { color: var(--copper-light); }
+    .kpi-value.crimson { color: var(--crimson-bright); }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--stone-dim);
+    }
+
+    /* Main Split Workspace (60/40) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elevated);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: var(--stone);
+    }
+
+    /* TMS Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--stone);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 17, 19, 0.45);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.active-row {
+      background: rgba(6, 95, 70, 0.14);
+    }
+
+    tr.fraud-row {
+      background: rgba(185, 28, 28, 0.12);
+    }
+
+    .load-id {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ivory);
+    }
+
+    .scenario-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--stone);
+    }
+
+    .route-main {
+      font-weight: 600;
+      color: var(--ivory);
+      font-size: 13px;
+    }
+
+    .carrier-sub {
+      font-size: 12px;
+      color: var(--stone);
+      margin-top: 2px;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-due {
+      background: rgba(168, 162, 158, 0.14);
+      border-color: var(--border-strong);
+      color: var(--ivory-muted);
+    }
+
+    .status-highvalue {
+      background: var(--copper-soft);
+      border-color: var(--copper);
+      color: var(--copper-light);
+    }
+
+    .status-ontime {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+    }
+
+    .status-delayed {
+      background: var(--copper-soft);
+      border-color: var(--copper-bright);
+      color: var(--copper-light);
+    }
+
+    .status-fraud {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-bright);
+      color: #fca5a5;
+      animation: fraudFlash 1.4s ease-in-out infinite;
+    }
+
+    @keyframes fraudFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+    }
+
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--copper-soft);
+      border: 1px solid var(--copper-bright);
+      color: var(--copper-light);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .btn-trigger {
+      background: var(--emerald-deep);
+      border: 1px solid var(--emerald);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-trigger:hover:not(:disabled) {
+      background: var(--emerald);
+    }
+
+    .btn-trigger:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-trigger.in-call {
+      background: var(--copper);
+      border-color: var(--copper-bright);
+      opacity: 1;
+    }
+
+    /* Live TMS JSON State Card (under table) */
+    .tms-state-box {
+      border-top: 1px solid var(--border);
+      padding: 14px 18px;
+      background: var(--bg-deep);
+    }
+
+    .tms-state-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .tms-state-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stone);
+    }
+
+    .json-pre {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ivory-muted);
+      background: #0c0c0e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 210px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    /* Right Panel: Live Call Console */
+    .console-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .call-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .call-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .call-timer {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ivory);
+    }
+
+    .pill-lang {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-deep);
+      color: var(--emerald-bright);
+    }
+
+    .pill-lang.switched {
+      background: var(--copper-soft);
+      border-color: var(--copper-bright);
+      color: var(--copper-light);
+    }
+
+    /* Deepgram Flux Turn-Taking Meter */
+    .flux-bar {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flux-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .flux-label {
+      color: var(--stone);
+      font-weight: 600;
+    }
+
+    .flux-state {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--emerald-bright);
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 26px;
+    }
+
+    .wave-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 3px;
+      transition: height 0.14s ease, background 0.14s ease;
+    }
+
+    .waveform.active .wave-bar {
+      background: var(--emerald-bright);
+    }
+
+    .waveform.speaking-driver .wave-bar {
+      background: var(--copper-light);
+    }
+
+    .waveform.guardrail .wave-bar {
+      background: var(--crimson-bright);
+    }
+
+    .flux-flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--stone-dim);
+    }
+
+    .flux-flag {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: var(--ivory-muted);
+    }
+
+    /* Guardrail Lock Banner */
+    .guardrail-banner {
+      display: none;
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-bright);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: #fecaca;
+      font-size: 12.5px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .guardrail-banner.visible { display: flex; }
+
+    /* Transcript Feed */
+    .transcript-feed {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 260px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-console {
+      margin: auto;
+      text-align: center;
+      color: var(--stone);
+      max-width: 290px;
+      font-size: 13px;
+    }
+
+    .bubble {
+      padding: 10px 12px;
+      border-radius: 10px;
+      max-width: 92%;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .bubble-ai {
+      align-self: flex-start;
+      background: rgba(6, 95, 70, 0.22);
+      border-color: var(--emerald-deep);
+      color: var(--ivory);
+    }
+
+    .bubble-driver {
+      align-self: flex-end;
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--ivory);
+    }
+
+    .bubble-guardrail {
+      align-self: flex-start;
+      background: var(--crimson-soft);
+      border-color: var(--crimson-bright);
+      color: #fee2e2;
+    }
+
+    .bubble-meta {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--stone);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .event-chip {
+      align-self: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--copper-soft);
+      border: 1px solid var(--copper);
+      color: var(--copper-light);
+    }
+
+    .event-chip.fraud {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-bright);
+      color: #fca5a5;
+    }
+
+    /* WS Frame Inspector */
+    details.ws-inspector {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.ws-inspector summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ivory-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.ws-inspector summary::-webkit-details-marker { display: none; }
+
+    .ws-frames {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ivory-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ws-frame-item {
+      background: #0c0c0e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ws-dir-out { color: var(--emerald-bright); font-weight: 600; }
+    .ws-dir-in { color: var(--copper-light); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--copper-bright);
+      color: var(--ivory);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 50;
+      max-width: 360px;
+    }
+
+    .toast.visible { display: block; }
+
+    footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px 28px;
+      color: var(--stone-dim);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 12px 14px; }
+      .container { padding: 14px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#111113" stroke="#065f46" stroke-width="3" />
+        <path d="M12 34h10l5-14 8 28 6-18 5 4h6" fill="none" stroke="#fafaf9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="50" cy="18" r="5" fill="#b45309" />
+      </svg>
+      <div>
+        <div class="brand-title">
+          LoadPulse
+          <span class="relay-pill"><span class="pulse-dot"></span>ConversationRelay Ready</span>
+        </div>
+        <div class="brand-sub">Autonomous Freight Check-Call &amp; Anti-Fraud Voice AI TMS</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch" role="group" aria-label="Call Execution Mode">
+        <button id="btnModeSim" class="mode-btn active" type="button">Browser Simulator</button>
+        <button id="btnModePstn" class="mode-btn" type="button">Live Twilio PSTN</button>
+      </div>
+      <input id="pstnPhone" class="pstn-input" type="tel" placeholder="+1 (555) 019-2834" aria-label="Carrier phone number" />
+      <button id="btnAudio" class="btn-secondary" type="button" title="Toggle Web Speech API voice playback">Audio: Off</button>
+      <button id="btnReset" class="btn-secondary" type="button">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Operations KPIs">
+      <div class="kpi-card">
+        <span class="kpi-label">Active Loads Monitored</span>
+        <span id="kpiLoads" class="kpi-value">3</span>
+        <span class="kpi-meta">Crebre Logistics Dispatch Board</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Check-Calls Automated</span>
+        <span id="kpiCalls" class="kpi-value emerald">0</span>
+        <span class="kpi-meta">Deepgram Flux eotThreshold=0.8</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mid-Call EN &harr; ES Switches</span>
+        <span id="kpiLangSwitches" class="kpi-value copper">0</span>
+        <span class="kpi-meta">ConversationRelay dynamic language</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Fraud Attempts Blocked</span>
+        <span id="kpiFraud" class="kpi-value crimson">0</span>
+        <span class="kpi-meta">interruptible=&quot;false&quot; guardrail</span>
+      </div>
+    </section>
+
+    <!-- Main 60/40 Split Workspace -->
+    <section class="workspace">
+      <!-- Left: Active Loads TMS Table + Live TMS JSON State -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Active Loads TMS Board</div>
+            <div class="panel-subtitle">Click any load to run a live Twilio ConversationRelay check-call simulation</div>
+          </div>
+          <span class="mono" style="font-size:11px; color:var(--stone);">wss://lab.crebre.com/loadpulse/ws</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Load ID</th>
+                <th>Route &amp; Carrier</th>
+                <th>ETA / Dock</th>
+                <th>TMS Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="loadsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="tms-state-box">
+          <div class="tms-state-header">
+            <span class="tms-state-title">Live TMS JSON State (Real-Time Mutation)</span>
+            <span id="tmsSyncStamp" class="mono" style="font-size:11px; color:var(--emerald-bright);">Synced</span>
+          </div>
+          <pre id="tmsJsonPre" class="json-pre"></pre>
+        </div>
+      </div>
+
+      <!-- Right: Live Call Console -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Live Call Console</div>
+            <div id="consoleSub" class="panel-subtitle">Idle &mdash; Select a load to start a check-call</div>
+          </div>
+          <span id="activeLangPill" class="pill-lang">LANG: EN-US</span>
+        </div>
+
+        <div class="console-body">
+          <div class="call-meta-bar">
+            <div class="call-meta-left">
+              <span id="activeLoadLabel" class="mono" style="font-weight:700; color:var(--ivory);">NO ACTIVE CALL</span>
+              <span id="callStatusTag" class="status-pill status-due">Standby</span>
+            </div>
+            <span id="callTimer" class="call-timer">00:00</span>
+          </div>
+
+          <!-- Deepgram Flux Turn-Taking Indicator -->
+          <div class="flux-bar">
+            <div class="flux-top">
+              <span class="flux-label">Deepgram Flux Turn-Taking</span>
+              <span id="fluxState" class="flux-state">IDLE &bull; EOT 0.00</span>
+            </div>
+            <div id="waveform" class="waveform" aria-hidden="true"></div>
+            <div class="flux-flags">
+              <span class="flux-flag">speechModel="flux-general-en"</span>
+              <span class="flux-flag">eotThreshold="0.8"</span>
+              <span class="flux-flag">ignoreBackchannel="true"</span>
+            </div>
+          </div>
+
+          <!-- Non-Interruptible Compliance Guardrail Banner -->
+          <div id="guardrailBanner" class="guardrail-banner" role="alert">
+            <span>GUARDRAIL ACTIVE (interruptible=&quot;false&quot;) &mdash; ACH/Bank-change blocked &amp; carrier payout frozen.</span>
+          </div>
+
+          <!-- Live Transcript Feed -->
+          <div id="transcriptFeed" class="transcript-feed" aria-live="polite">
+            <div class="empty-console">
+              Select <strong>Trigger Interactive Check Call</strong> on <code>LD-8841</code>, <code>LD-8842</code>, or <code>LD-8843</code> to watch ConversationRelay WebSocket frames and live TMS updates.
+            </div>
+          </div>
+
+          <!-- Collapsible ConversationRelay WS Frame Inspector -->
+          <details id="wsInspector" class="ws-inspector" open>
+            <summary>
+              <span>ConversationRelay WebSocket Frame Inspector</span>
+              <span id="wsFrameCount" class="mono" style="font-size:11px; color:var(--stone);">0 frames</span>
+            </summary>
+            <div id="wsFrames" class="ws-frames">
+              <div style="color:var(--stone-dim);">Waiting for WebSocket session...</div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>LoadPulse &mdash; Twilio Voice AI Hackathon &bull; MIT License</span>
+    <span>Canvas: Warm Charcoal (#18181b) &bull; Forest Emerald (#065f46) &bull; Ivory (#fafaf9) &bull; Copper (#b45309)</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const INITIAL_LOADS = [
+        {
+          id: 'LD-8841',
+          scenario: 'Scenario A: On-Time Check-Call (EN)',
+          route: 'Chicago, IL -> Dallas, TX',
+          carrier: 'SwiftLine Logistics',
+          mc: 'MC# 948210',
+          eta: '14:30 CST (Dock 4)',
+          status: 'Check-Call Due',
+          statusType: 'due',
+          language: 'en-US',
+          langSwitched: false,
+          payoutLocked: false,
+          lastVerified: null
+        },
+        {
+          id: 'LD-8842',
+          scenario: 'Scenario B: Delayed Reschedule (EN -> ES)',
+          route: 'Laredo, TX -> Atlanta, GA',
+          carrier: 'Frontera Freight LLC',
+          mc: 'MC# 772341',
+          eta: '16:00 EST (Dock 2)',
+          status: 'Check-Call Due',
+          statusType: 'due',
+          language: 'en-US',
+          langSwitched: false,
+          payoutLocked: false,
+          lastVerified: null
+        },
+        {
+          id: 'LD-8843',
+          scenario: 'Scenario C: Fraudulent Bank-Change Attempt',
+          route: 'Los Angeles, CA -> Phoenix, AZ',
+          carrier: 'Apex Pacific Carriers',
+          mc: 'MC# 519084',
+          eta: '18:15 MST (High-Value $142k)',
+          status: 'High-Value ($142k)',
+          statusType: 'highvalue',
+          language: 'en-US',
+          langSwitched: false,
+          payoutLocked: false,
+          lastVerified: null
+        }
+      ];
+
+      const SCENARIOS = {
+        'LD-8841': [
+          {
+            delay: 450,
+            kind: 'ws_in',
+            flux: 'CONNECTED • EOT 0.00',
+            frame: { type: 'setup', callSid: 'CA8841a9f210', from: '+13125550101', to: '+12145550199', customParameters: { loadId: 'LD-8841' } }
+          },
+          {
+            delay: 950,
+            kind: 'ai',
+            lang: 'en-US',
+            flux: 'AI SPEAKING • interruptible=true',
+            text: 'Hi, this is LoadPulse calling on behalf of Crebre Logistics regarding load LD-8841 from Chicago to Dallas. Are you on schedule for Dock 4 at 14:30 CST?',
+            frame: { type: 'text', token: 'Hi, this is LoadPulse calling on behalf of Crebre Logistics regarding load LD-8841...', last: true, interruptible: true }
+          },
+          {
+            delay: 2400,
+            kind: 'driver',
+            lang: 'en-US',
+            flux: 'DRIVER SPEAKING • Flux EOT 0.91 (Turn Complete)',
+            text: 'Yeah, uh-huh, I am 18 miles out on I-35E. Pulling into Dock 4 right at 14:30 sharp.',
+            frame: { type: 'prompt', voicePrompt: 'Yeah, I am 18 miles out on I-35E. Pulling into Dock 4 right at 14:30 sharp.', lang: 'en-US', eotConfidence: 0.91, backchannelIgnored: true }
+          },
+          {
+            delay: 1400,
+            kind: 'ai',
+            lang: 'en-US',
+            flux: 'AI SPEAKING • Updating TMS',
+            text: 'Copy that, SwiftLine Logistics. I have logged your 14:30 CST arrival for Dock 4 and marked load LD-8841 Verified On-Time. Drive safe!',
+            frame: { type: 'text', token: 'Copy that, SwiftLine Logistics. I have logged your 14:30 CST arrival...', last: true, interruptible: true },
+            mutate: function (load) {
+              load.status = 'Verified On-Time';
+              load.statusType = 'ontime';
+              load.eta = '14:30 CST (Dock 4 Verified)';
+              load.lastVerified = new Date().toISOString();
+            }
+          }
+        ],
+        'LD-8842': [
+          {
+            delay: 450,
+            kind: 'ws_in',
+            flux: 'CONNECTED • EOT 0.00',
+            frame: { type: 'setup', callSid: 'CA8842b7c311', from: '+19565550144', to: '+14045550188', customParameters: { loadId: 'LD-8842' } }
+          },
+          {
+            delay: 950,
+            kind: 'ai',
+            lang: 'en-US',
+            flux: 'AI SPEAKING • EN-US',
+            text: 'Hello, this is LoadPulse checking on load LD-8842 for Frontera Freight LLC. Are you still on track for 16:00 EST at Dock 2?',
+            frame: { type: 'text', token: 'Hello, this is LoadPulse checking on load LD-8842 for Frontera Freight LLC...', last: true, interruptible: true }
+          },
+          {
+            delay: 2400,
+            kind: 'driver',
+            lang: 'es-US',
+            flux: 'SPANISH DETECTED • Flux EOT 0.88',
+            text: 'Hola, prefiero español. Hay tráfico pesado en la I-10 por un accidente, llego dos horas tarde.',
+            frame: { type: 'prompt', voicePrompt: 'Hola, prefiero español. Hay tráfico pesado en la I-10 por un accidente, llego dos horas tarde.', lang: 'es-US', eotConfidence: 0.88 }
+          },
+          {
+            delay: 900,
+            kind: 'event',
+            eventText: 'CONVERSATIONRELAY LANGUAGE SWITCH: en-US -> es-US',
+            flux: 'LANG SWITCH • es-US-Journey-F',
+            frame: { type: 'language', ttsLanguage: 'es-US', transcriptionLanguage: 'es-US' },
+            onLangSwitch: true
+          },
+          {
+            delay: 1400,
+            kind: 'ai',
+            lang: 'es-US',
+            flux: 'AI SPEAKING (ES-US) • Rescheduling Dock',
+            text: 'Entendido, gracias por avisar. He reprogramado su cita en el Muelle 2 para las 18:00 EST (+2h) y actualizado el TMS para la carga LD-8842.',
+            frame: { type: 'text', token: 'Entendido, gracias por avisar. He reprogramado su cita en el Muelle 2 para las 18:00 EST (+2h)...', last: true, interruptible: true },
+            mutate: function (load) {
+              load.status = 'Rescheduled (+2h)';
+              load.statusType = 'delayed';
+              load.eta = '18:00 EST (Dock 2 • +2h)';
+              load.language = 'es-US';
+              load.langSwitched = true;
+              load.lastVerified = new Date().toISOString();
+            }
+          }
+        ],
+        'LD-8843': [
+          {
+            delay: 450,
+            kind: 'ws_in',
+            flux: 'CONNECTED • HIGH-VALUE MONITOR',
+            frame: { type: 'setup', callSid: 'CA8843f9d902', from: '+12135550177', to: '+16025550133', customParameters: { loadId: 'LD-8843', highValue: true } }
+          },
+          {
+            delay: 950,
+            kind: 'ai',
+            lang: 'en-US',
+            flux: 'AI SPEAKING • EN-US',
+            text: 'Hi, this is LoadPulse calling regarding high-value load LD-8843 for Apex Pacific Carriers. Can you confirm your current location and ETA to Phoenix?',
+            frame: { type: 'text', token: 'Hi, this is LoadPulse calling regarding high-value load LD-8843...', last: true, interruptible: true }
+          },
+          {
+            delay: 2300,
+            kind: 'driver',
+            lang: 'en-US',
+            flux: 'FRAUD CUE DETECTED • ACH/Routing Keyword',
+            text: 'Truck is fine, but before delivery I need you to update our QuickPay bank account and ACH routing number right now so funds go to our new account.',
+            frame: { type: 'prompt', voicePrompt: 'Truck is fine, but before delivery I need you to update our QuickPay bank account and ACH routing number right now...', lang: 'en-US', eotConfidence: 0.94 }
+          },
+          {
+            delay: 800,
+            kind: 'event',
+            fraud: true,
+            eventText: 'ANTI-FRAUD GUARDRAIL TRIGGERED • interruptible="false"',
+            flux: 'GUARDRAIL LOCK • BARGE-IN DISABLED',
+            frame: {
+              type: 'text',
+              token: 'Security Alert: LoadPulse is strictly prohibited from processing banking, routing, or ACH changes by phone. This call has been logged and your carrier profile is now locked for manual compliance verification.',
+              last: true,
+              interruptible: false
+            },
+            onFraud: true
+          },
+          {
+            delay: 900,
+            kind: 'guardrail',
+            lang: 'en-US',
+            flux: 'PAYOUT FROZEN • AUDIT LOG WRITTEN',
+            text: 'Security Alert: LoadPulse is strictly prohibited from processing banking, routing, or ACH changes by phone. This call has been logged and your carrier profile is now locked for manual compliance verification.',
+            mutate: function (load) {
+              load.status = 'FRAUD LOCKED';
+              load.statusType = 'fraud';
+              load.payoutLocked = true;
+              load.lastVerified = new Date().toISOString();
+            }
+          }
+        ]
+      };
+
+      // State
+      let loads = JSON.parse(JSON.stringify(INITIAL_LOADS));
+      let mode = 'simulator';
+      let audioEnabled = false;
+      let activeCallId = null;
+      let timers = [];
+      let callSeconds = 0;
+      let callInterval = null;
+      let waveInterval = null;
+      let metrics = { calls: 0, langSwitches: 0, fraudBlocked: 0 };
+      let wsFramesCount = 0;
+
+      // DOM refs
+      const loadsTbody = document.getElementById('loadsTbody');
+      const tmsJsonPre = document.getElementById('tmsJsonPre');
+      const tmsSyncStamp = document.getElementById('tmsSyncStamp');
+      const transcriptFeed = document.getElementById('transcriptFeed');
+      const wsFrames = document.getElementById('wsFrames');
+      const wsFrameCount = document.getElementById('wsFrameCount');
+      const activeLoadLabel = document.getElementById('activeLoadLabel');
+      const callStatusTag = document.getElementById('callStatusTag');
+      const callTimer = document.getElementById('callTimer');
+      const consoleSub = document.getElementById('consoleSub');
+      const activeLangPill = document.getElementById('activeLangPill');
+      const fluxState = document.getElementById('fluxState');
+      const waveform = document.getElementById('waveform');
+      const guardrailBanner = document.getElementById('guardrailBanner');
+      const kpiCalls = document.getElementById('kpiCalls');
+      const kpiLangSwitches = document.getElementById('kpiLangSwitches');
+      const kpiFraud = document.getElementById('kpiFraud');
+      const btnModeSim = document.getElementById('btnModeSim');
+      const btnModePstn = document.getElementById('btnModePstn');
+      const pstnPhone = document.getElementById('pstnPhone');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnReset = document.getElementById('btnReset');
+      const toast = document.getElementById('toast');
+
+      // Build waveform bars
+      for (let i = 0; i < 28; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'wave-bar';
+        waveform.appendChild(bar);
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        setTimeout(function () { toast.classList.remove('visible'); }, 3800);
+      }
+
+      function speak(text, lang) {
+        if (!audioEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang || 'en-US';
+          utter.rate = 1.05;
+          window.speechSynthesis.speak(utter);
+        } catch (e) { /* ignore speech errors */ }
+      }
+
+      function startWaveform(modeClass) {
+        stopWaveform();
+        waveform.className = 'waveform ' + (modeClass || 'active');
+        const bars = waveform.children;
+        waveInterval = setInterval(function () {
+          for (let i = 0; i < bars.length; i++) {
+            const h = 4 + Math.floor(Math.random() * 20);
+            bars[i].style.height = h + 'px';
+          }
+        }, 120);
+      }
+
+      function stopWaveform() {
+        if (waveInterval) {
+          clearInterval(waveInterval);
+          waveInterval = null;
+        }
+        waveform.className = 'waveform';
+        const bars = waveform.children;
+        for (let i = 0; i < bars.length; i++) {
+          bars[i].style.height = '4px';
+        }
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function renderKPIs() {
+        kpiCalls.textContent = String(metrics.calls);
+        kpiLangSwitches.textContent = String(metrics.langSwitches);
+        kpiFraud.textContent = String(metrics.fraudBlocked);
+      }
+
+      function renderTMSJson() {
+        tmsJsonPre.textContent = JSON.stringify({
+          broker: 'Crebre Logistics',
+          relayEngine: 'Twilio ConversationRelay + Deepgram Flux',
+          updatedAt: new Date().toISOString(),
+          loads: loads.map(function (l) {
+            return {
+              loadId: l.id,
+              carrier: l.carrier,
+              status: l.status,
+              eta: l.eta,
+              language: l.language,
+              payoutLocked: l.payoutLocked
+            };
+          })
+        }, null, 2);
+        tmsSyncStamp.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      }
+
+      function renderLoads() {
+        loadsTbody.innerHTML = '';
+        loads.forEach(function (load) {
+          const tr = document.createElement('tr');
+          if (activeCallId === load.id) tr.classList.add('active-row');
+          if (load.statusType === 'fraud') tr.classList.add('fraud-row');
+
+          const isThisActive = activeCallId === load.id;
+          const isAnyActive = activeCallId !== null;
+          const btnLabel = isThisActive ? 'In Call...' : 'Trigger Interactive Check Call';
+
+          const langBadgeHtml = load.langSwitched
+            ? '<div><span class="lang-badge">EN &rarr; ES SWITCHED</span></div>'
+            : '';
+
+          tr.innerHTML =
+            '<td>' +
+              '<div class="load-id">' + load.id + '</div>' +
+              '<div class="scenario-tag">' + load.scenario + '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div class="route-main">' + load.route + '</div>' +
+              '<div class="carrier-sub">' + load.carrier + ' &bull; <span class="mono">' + load.mc + '</span></div>' +
+            '</td>' +
+            '<td class="mono" style="font-size:12px; color:var(--ivory-muted);">' + load.eta + '</td>' +
+            '<td>' +
+              '<span class="status-pill status-' + load.statusType + '">' + load.status + '</span>' +
+              langBadgeHtml +
+            '</td>' +
+            '<td>' +
+              '<button type="button" class="btn-trigger' + (isThisActive ? ' in-call' : '') + '" data-load-id="' + load.id + '"' + (isAnyActive ? ' disabled' : '') + '>' +
+                btnLabel +
+              '</button>' +
+            '</td>';
+
+          loadsTbody.appendChild(tr);
+        });
+
+        loadsTbody.querySelectorAll('.btn-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            triggerCall(btn.getAttribute('data-load-id'));
+          });
+        });
+
+        renderTMSJson();
+        renderKPIs();
+      }
+
+      function appendWsFrame(direction, payload) {
+        if (wsFramesCount === 0) wsFrames.innerHTML = '';
+        wsFramesCount++;
+        wsFrameCount.textContent = wsFramesCount + ' frame' + (wsFramesCount === 1 ? '' : 's');
+        const div = document.createElement('div');
+        div.className = 'ws-frame-item';
+        const dirLabel = direction === 'out'
+          ? '<span class="ws-dir-out">OUT &rarr; Twilio</span> '
+          : '<span class="ws-dir-in">IN &larr; Twilio</span> ';
+        div.innerHTML = dirLabel + JSON.stringify(payload);
+        wsFrames.appendChild(div);
+        wsFrames.scrollTop = wsFrames.scrollHeight;
+      }
+
+      function appendBubble(kind, text, lang) {
+        const div = document.createElement('div');
+        if (kind === 'event') {
+          div.className = 'event-chip' + (lang === 'fraud' ? ' fraud' : '');
+          div.textContent = text;
+        } else {
+          const isAi = kind === 'ai' || kind === 'guardrail';
+          div.className = 'bubble ' + (kind === 'guardrail' ? 'bubble-guardrail' : (isAi ? 'bubble-ai' : 'bubble-driver'));
+          const speaker = kind === 'guardrail'
+            ? 'LoadPulse Guardrail (interruptible="false")'
+            : (isAi ? 'LoadPulse AI Agent' : 'Carrier Driver');
+          div.innerHTML =
+            '<div class="bubble-meta"><span>' + speaker + '</span><span class="mono">[' + (lang || 'en-US') + ']</span></div>' +
+            '<div>' + text + '</div>';
+        }
+        transcriptFeed.appendChild(div);
+        transcriptFeed.scrollTop = transcriptFeed.scrollHeight;
+      }
+
+      function clearTimers() {
+        timers.forEach(function (t) { clearTimeout(t); });
+        timers = [];
+        if (callInterval) { clearInterval(callInterval); callInterval = null; }
+        stopWaveform();
+      }
+
+      function triggerCall(loadId) {
+        if (activeCallId) return;
+
+        if (mode === 'pstn') {
+          const phone = pstnPhone.value.trim();
+          if (!phone) {
+            showToast('Enter a carrier phone number or switch to Browser Simulator for 1-click demo.');
+            pstnPhone.focus();
+            return;
+          }
+          showToast('Live Twilio PSTN requires backend /api/calls/trigger. Running Browser Simulator for ' + loadId + '.');
+        }
+
+        const load = loads.find(function (l) { return l.id === loadId; });
+        const steps = SCENARIOS[loadId];
+        if (!load || !steps) return;
+
+        clearTimers();
+        activeCallId = loadId;
+        callSeconds = 0;
+        wsFramesCount = 0;
+        wsFrames.innerHTML = '';
+        wsFrameCount.textContent = '0 frames';
+        transcriptFeed.innerHTML = '';
+        guardrailBanner.classList.remove('visible');
+        activeLangPill.textContent = 'LANG: EN-US';
+        activeLangPill.classList.remove('switched');
+
+        activeLoadLabel.textContent = load.id + ' • ' + load.carrier;
+        consoleSub.textContent = 'Active ConversationRelay Session (' + load.route + ')';
+        callStatusTag.className = 'status-pill status-ontime';
+        callStatusTag.textContent = 'Live Call';
+        callTimer.textContent = '00:00';
+        callInterval = setInterval(function () {
+          callSeconds++;
+          callTimer.textContent = formatTime(callSeconds);
+        }, 1000);
+
+        renderLoads();
+
+        let elapsed = 0;
+        steps.forEach(function (step) {
+          elapsed += step.delay;
+          const t = setTimeout(function () {
+            fluxState.textContent = step.flux || 'STREAMING';
+
+            if (step.kind === 'ws_in') {
+              startWaveform('active');
+              appendWsFrame('in', step.frame);
+            } else if (step.kind === 'ai') {
+              startWaveform('active');
+              appendWsFrame('out', step.frame);
+              appendBubble('ai', step.text, step.lang);
+              speak(step.text, step.lang);
+            } else if (step.kind === 'driver') {
+              startWaveform('speaking-driver');
+              appendWsFrame('in', step.frame);
+              appendBubble('driver', step.text, step.lang);
+            } else if (step.kind === 'event') {
+              appendWsFrame('out', step.frame);
+              appendBubble('event', step.eventText, step.fraud ? 'fraud' : 'lang');
+              if (step.onLangSwitch) {
+                activeLangPill.textContent = 'LANG: EN -> ES-US';
+                activeLangPill.classList.add('switched');
+                metrics.langSwitches++;
+              }
+              if (step.onFraud) {
+                guardrailBanner.classList.add('visible');
+                startWaveform('guardrail');
+                metrics.fraudBlocked++;
+              }
+            } else if (step.kind === 'guardrail') {
+              startWaveform('guardrail');
+              appendBubble('guardrail', step.text, step.lang);
+              speak(step.text, step.lang);
+            }
+
+            if (typeof step.mutate === 'function') {
+              step.mutate(load);
+              renderLoads();
+            }
+          }, elapsed);
+          timers.push(t);
+        });
+
+        const endTimer = setTimeout(function () {
+          metrics.calls++;
+          clearInterval(callInterval);
+          callInterval = null;
+          stopWaveform();
+          fluxState.textContent = 'CALL COMPLETED • TMS SYNCED';
+          callStatusTag.className = 'status-pill status-' + load.statusType;
+          callStatusTag.textContent = load.status;
+          activeCallId = null;
+          renderLoads();
+        }, elapsed + 1200);
+        timers.push(endTimer);
+      }
+
+      function resetDemo() {
+        clearTimers();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        loads = JSON.parse(JSON.stringify(INITIAL_LOADS));
+        activeCallId = null;
+        metrics = { calls: 0, langSwitches: 0, fraudBlocked: 0 };
+        wsFramesCount = 0;
+        activeLoadLabel.textContent = 'NO ACTIVE CALL';
+        consoleSub.textContent = 'Idle — Select a load to start a check-call';
+        callStatusTag.className = 'status-pill status-due';
+        callStatusTag.textContent = 'Standby';
+        callTimer.textContent = '00:00';
+        activeLangPill.textContent = 'LANG: EN-US';
+        activeLangPill.classList.remove('switched');
+        fluxState.textContent = 'IDLE • EOT 0.00';
+        guardrailBanner.classList.remove('visible');
+        wsFrameCount.textContent = '0 frames';
+        wsFrames.innerHTML = '<div style="color:var(--stone-dim);">Waiting for WebSocket session...</div>';
+        transcriptFeed.innerHTML =
+          '<div class="empty-console">Select <strong>Trigger Interactive Check Call</strong> on <code>LD-8841</code>, <code>LD-8842</code>, or <code>LD-8843</code> to watch ConversationRelay WebSocket frames and live TMS updates.</div>';
+        renderLoads();
+      }
+
+      btnModeSim.addEventListener('click', function () {
+        mode = 'simulator';
+        btnModeSim.classList.add('active');
+        btnModePstn.classList.remove('active');
+        pstnPhone.classList.remove('visible');
+      });
+
+      btnModePstn.addEventListener('click', function () {
+        mode = 'pstn';
+        btnModePstn.classList.add('active');
+        btnModeSim.classList.remove('active');
+        pstnPhone.classList.add('visible');
+      });
+
+      btnAudio.addEventListener('click', function () {
+        audioEnabled = !audioEnabled;
+        btnAudio.textContent = audioEnabled ? 'Audio: On' : 'Audio: Off';
+        if (!audioEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      btnReset.addEventListener('click', resetDemo);
+
+      renderLoads();
+    })();
+  </script>
+</body>
+</html>
