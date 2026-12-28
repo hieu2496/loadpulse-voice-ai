@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
 [![Twilio ConversationRelay](https://img.shields.io/badge/Twilio-ConversationRelay-F22F46.svg)](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay)
-[![Deepgram Flux](https://img.shields.io/badge/Deepgram-Flux-10B981.svg)](https://deepgram.com/)
+[![Deepgram Flux](https://img.shields.io/badge/Deepgram-Flux-E042FF.svg)](https://deepgram.com/)
 
 **Live Interactive Simulator:** https://lab.crebre.com/loadpulse/
 
